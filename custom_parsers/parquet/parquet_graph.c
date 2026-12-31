@@ -206,9 +206,14 @@ static ZL_Report parquetSegmenterInner(
     // Allocate space for token metadata.
     ZL_TRY_LET(
             size_t, maxNbTokens, ZL_ParquetLexer_maxNumTokens(lexer, errCtx));
+    ZL_ERR_IF_GT(maxNbTokens, SIZE_MAX / sizeof(ZL_ParquetToken), allocation);
     size_t nbTokens               = 0;
     ZL_ParquetToken* const tokens = ZL_Segmenter_getScratchSpace(
             seg, maxNbTokens * sizeof(ZL_ParquetToken));
+    ZL_ERR_IF_NULL(
+            tokens,
+            allocation,
+            "Failed to allocate parquet token scratch space");
 
     ZL_ParquetToken* currTokensPtr = tokens;
     size_t currTokensSize          = 0;

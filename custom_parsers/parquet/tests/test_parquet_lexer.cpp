@@ -183,6 +183,10 @@ TEST(ParquetLexerTest, TestLexValidParquet)
     ZL_REQUIRE_SUCCESS(
             ZL_ParquetLexer_init(lexer, input.data(), input.size(), nullptr));
 
+    const auto tokenBound = ZL_ParquetLexer_maxNumTokens(lexer, nullptr);
+    ZL_REQUIRE_SUCCESS(tokenBound);
+    EXPECT_LT(ZL_validResult(tokenBound), input.size());
+
     auto tokens = std::vector<ZL_ParquetToken>(15);
 
     auto const res =
@@ -190,6 +194,7 @@ TEST(ParquetLexerTest, TestLexValidParquet)
     EXPECT_FALSE(ZL_isError(res));
     EXPECT_TRUE(ZL_ParquetLexer_finished(lexer));
     auto const numTokens = ZL_validResult(res);
+    EXPECT_EQ(numTokens, ZL_validResult(tokenBound));
     EXPECT_LT(numTokens, tokens.size());
     tokens.resize(numTokens);
 

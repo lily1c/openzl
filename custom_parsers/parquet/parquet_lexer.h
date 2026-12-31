@@ -84,10 +84,10 @@ ZL_Report ZL_ParquetLexer_lex(
         ZL_ErrorContext* opctx);
 
 /**
- * @returns The maximum number of tokens that can be lexed from the input if it
- * is a valid Parquet file.
- * @note Will return an error if the lexer has not been successfully
- * initialized.
+ * @returns The exact number of tokens in a supported Parquet file, without
+ * advancing the lexer.
+ * @note Returns an error if the lexer has not been initialized or the input
+ * cannot be lexed.
  */
 ZL_Report ZL_ParquetLexer_maxNumTokens(
         ZL_ParquetLexer* lexer,

@@ -382,8 +382,25 @@ ZL_Report ZL_ParquetLexer_maxNumTokens(
         ZL_ErrorContext* errCtx)
 {
     ZL_RESULT_DECLARE_SCOPE_REPORT(errCtx);
-    // TODO: Improve this estimate
-    ZL_ERR_IF_LT(lexer->srcEnd, lexer->srcBegin, GENERIC);
-    size_t srcSize = (size_t)(lexer->srcEnd - lexer->srcBegin);
-    return ZL_returnValue(srcSize);
+    ZL_ERR_IF_NULL(lexer, GENERIC);
+    ZL_ERR_IF_NULL(lexer->fileMetadata.get(), GENERIC);
+
+    // Count using a separate lexer so the caller can still lex from the start.
+    // Page sizes are not bounded below, so a bound based on a guessed minimum
+    // page size could be too small for a valid file.
+    ZL_ParquetLexer counter;
+    ZL_ERR_IF_ERR(ZL_ParquetLexer_init(
+            &counter,
+            lexer->srcBegin,
+            (size_t)(lexer->srcEnd - lexer->srcBegin),
+            errCtx));
+
+    size_t numTokens = 0;
+    ZL_ParquetToken token;
+    while (!ZL_ParquetLexer_finished(&counter)) {
+        ZL_ERR_IF_EQ(numTokens, SIZE_MAX, allocation);
+        ZL_ERR_IF_ERR(ZL_ParquetLexer_lex(&counter, &token, 1, errCtx));
+        ++numTokens;
+    }
+    return ZL_returnValue(numTokens);
 }
